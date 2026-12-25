@@ -1,0 +1,13 @@
+<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tetris dei Pacchetti</title><style>body{background:#111;color:#fff;text-align:center;font-family:sans-serif;margin:0;overflow:hidden}canvas{background:#222;display:block;margin:5px auto;border:2px solid #555}button{font-size:22px;padding:10px 18px;margin:3px;background:#333;color:#fff;border:1px solid #777;border-radius:5px}</style></head><body><h3>🎁 Tetris dei Pacchetti 🎄</h3><div id="sc">Punti: 0</div><canvas id="cv" width="200" height="400"></canvas><div><button onclick="mv(-1)">◀</button><button onclick="rot()">↻</button><button onclick="mv(1)">▶</button><button onclick="drp()">▼</button></div><button onclick="init()">Avvia / Riavvia</button><script>
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');let g,sc,t,snow=[],raf;for(let i=0;i<40;i++)snow.push({x:Math.random()*200,y:Math.random()*400,s:Math.random()*1.5+0.5});
+const SHAPES=[[[1,1,1,1]],[[1,1],[1,1]],[[0,1,0],[1,1,1]],[[1,0,0],[1,1,1]],[[0,0,1],[1,1,1]],[[0,1,1],[1,1,0]],[[1,1,0],[0,1,1]]],COLORS=['#e74c3c','#f1c40f','#9b59b6','#3498db','#e67e22','#2ecc71','#1abc9c'];let cur,bx,by,bc,over=false;
+function init(){g=Array(20).fill(0).map(()=>Array(10).fill(0));sc=0;t=0;over=false;document.getElementById('sc').innerText='Punti: 0';sp();cancelAnimationFrame(raf);loop()}
+function sp(){let id=Math.floor(Math.random()*7);cur=SHAPES[id];bc=COLORS[id];bx=3;by=0;if(chk(bx,by,cur)){over=true;alert('Game Over!')}}
+function chk(x,y,p){return p.some((r,dy)=>r.some((v,dx)=>v&&(g[y+dy]===undefined||g[y+dy][x+dx]===undefined||g[y+dy][x+dx])))}
+function merge(){cur.forEach((r,dy)=>r.forEach((v,dx)=>{if(v)g[by+dy][bx+dx]=bc}));let clr=0;g=g.filter(r=>{if(r.every(v=>v)){clr++;return false}return true});while(g.length<20)g.unshift(Array(10).fill(0));sc+=clr*100;document.getElementById('sc').innerText='Punti: '+sc;sp()}
+function mv(dx){if(!over&&!chk(bx+dx,by,cur))bx+=dx}
+function rot(){if(over)return;let n=cur[0].map((_,i)=>cur.map(r=>r[i]).reverse());if(!chk(bx,by,n))cur=n}
+function drp(){if(over)return;if(!chk(bx,by+1,cur))by++;else merge()}
+function loop(){ctx.clearRect(0,0,200,400);for(let y=0;y<20;y++)for(let x=0;x<10;x++)if(g[y][x]){ctx.fillStyle=g[y][x];ctx.fillRect(x*20,y*20,19,19);ctx.strokeStyle='#fff';ctx.strokeRect(x*20+4,y*20+4,11,11)}if(cur&&!over)cur.forEach((r,dy)=>r.forEach((v,dx)=>{if(v){ctx.fillStyle=bc;ctx.fillRect((bx+dx)*20,(by+dy)*20,19,19);ctx.strokeStyle='#fff';ctx.strokeRect((bx+dx)*20+4,(by+dy)*20+4,11,11)}}));ctx.fillStyle='#fff';snow.forEach(s=>{s.y+=s.s;if(s.y>400)s.y=0;ctx.fillRect(s.x,s.y,2,2)});if(!over&&++t>25){drp();t=0}raf=requestAnimationFrame(loop)}
+init();
+</script></body></html>
